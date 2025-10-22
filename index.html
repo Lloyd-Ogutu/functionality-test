@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Museum of Care — Complete Implementation</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fff;
+            color: #222;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+        
+        /* Header Styles */
+        header {
+            margin-bottom: 32px;
+            padding-top: 16px;
+        }
+        
+        #title {
+            font-size: 2.5rem;
+            margin: 32px 0 16px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-weight: normal;
+        }
+        
+        /* Navigation */
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 24px;
+            padding-left: 0;
+            margin: 24px 0;
+        }
+        
+        nav a {
+            color: #222;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+            padding: 8px 0;
+            position: relative;
+        }
+        
+        nav a:hover {
+            color: #2E8B57;
+        }
+        
+        nav a.active {
+            color: #2E8B57;
+            font-weight: bold;
+        }
+        
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #2E8B57;
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 24px;
+            border: 1px solid #eee;
+            margin-bottom: 32px;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        
+        .hero h2 {
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+        
+        /* Grid Layout - Responsive by default */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+        
+        /* Card Styles */
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+        
+        .card h3 {
+            margin: 12px 0 8px;
+            font-size: 1.25rem;
+        }
+        
+        .card p {
+            margin: 0 0 16px;
+            flex-grow: 1;
+        }
+        
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 14px 24px;
+            border: 2px solid #000;
+            text-decoration: none;
+            color: #000;
+            font-weight: bold;
+            background: white;
+            border-radius: 4px;
+            transition: all 0.2s;
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .btn:hover {
+            background: #000;
+            color: white;
+        }
+        
+        .cta {
+            margin: 32px 0;
+            text-align: center;
+        }
+        
+        /* Footer */
+        footer {
+            margin-top: 48px;
+            border-top: 1px solid #eee;
+            padding: 24px 0;
+            text-align: center;
+            background-color: #f5f5f5;
+        }
+        
+        .developer-info {
+            margin-top: 16px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        /* Page-specific styles */
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        .room-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+        
+        .event-card {
+            background: linear-gradient(135deg, #fff9db 0%, #ffe8cc 100%);
+            border-left: 4px solid #ff922b;
+        }
+        
+        .about-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .about-section {
+            margin-bottom: 32px;
+        }
+        
+        .about-section h2 {
+            margin-bottom: 16px;
+            color: #2E8B57;
+        }
+        
+        /* WordPress Functionality Styles */
+        .visual-assemblies-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin: 32px 0;
+        }
+        
+        .assembly-card {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            background: white;
+        }
+        
+        .assembly-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .assembly-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+        
+        .assembly-card h3 {
+            margin: 12px 0 8px;
+            font-size: 1.25rem;
+        }
+        
+        /* Events layout */
+        .events-list {
+            margin: 32px 0;
+        }
+        
+        .event-item {
+            border-left: 4px solid #2E8B57;
+            padding: 16px;
+            margin-bottom: 16px;
+            background: #f9f9f9;
+        }
+        
+        .event-date {
+            font-weight: bold;
+            color: #2E8B57;
+        }
+        
+        .event-location {
+            color: #666;
+            font-style: italic;
+        }
+        
+        /* Search and filter */
+        .assembly-search {
+            margin: 24px 0;
+            padding: 16px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .search-form input,
+        .search-form select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .search-form button {
+            padding: 8px 16px;
+            background: #2E8B57;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin: 32px 0;
+            gap: 8px;
+        }
+        
+        .page-numbers {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #222;
+        }
+        
+        .page-numbers.current {
+            background: #2E8B57;
+            color: white;
+            border-color: #2E8B57;
+        }
+        
+        /* Single Assembly View */
+        .assembly-single {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .featured-image {
+            margin: 24px 0;
+        }
+        
+        .featured-image img {
+            width: 100%;
+            border-radius: 4px;
+        }
+        
+        .assembly-content {
+            margin: 32px 0;
+            line-height: 1.8;
+        }
+        
+        .assembly-meta {
+            margin-top: 32px;
+            padding-top: 16px;
+            border-top: 1px solid #eee;
+        }
+        
+        .category-tag {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-right: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .post-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 32px;
+            padding-top: 16px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Responsive Design */
+        /* Tablet */
+        @media (max-width: 1024px) {
+            .grid, .visual-assemblies-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        /* Small Tablet */
+        @media (max-width: 768px) {
+            .grid, .visual-assemblies-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            #title {
+                font-size: 2rem;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .search-form input,
+            .search-form select {
+                min-width: 100%;
+            }
+        }
+        
+        /* Mobile */
+        @media (max-width: 480px) {
+            #title {
+                font-size: 1.75rem;
+            }
+            
+            .hero {
+                padding: 16px;
+            }
+            
+            .post-navigation {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="title">Museum of Care <span class="subtitle">— Kenya</span></h1>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="rooms">Rooms</a></li>
+                    <li><a href="#" class="nav-link" data-page="assemblies">Visual Assemblies</a></li>
+                    <li><a href="#" class="nav-link" data-page="events">Events</a></li>
+                    <li><a href="#" class="nav-link" data-page="about">About</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Rooms Page -->
+        <section id="rooms" class="page-content active">
+            <div class="hero">
+                <h2>Our Community Rooms</h2>
+                <p>Explore our dedicated spaces for dialogue, creativity, and community building across Kenya. Each room is designed to facilitate different forms of care and connection.</p>
+            </div>
+
+            <div class="grid">
+                <div class="card room-card">
+                    <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80" alt="Dialogue Room at Nairobi Museum of Care">
+                    <h3>Dialogue Room — Nairobi</h3>
+                    <p>A space for community conversations, conflict resolution, and shared storytelling. Features comfortable seating arranged in circles to encourage open dialogue.</p>
+                </div>
+
+                <div class="card room-card">
+                    <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80" alt="Creative Studio at Mombasa Museum of Care">
+                    <h3>Creative Studio — Mombasa</h3>
+                    <p>An art-making space with natural light, equipped with materials for painting, sculpture, and textile work. Hosts weekly community art therapy sessions.</p>
+                </div>
+
+                <div class="card room-card">
+                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80" alt="Library of Care at Kisumu Museum">
+                    <h3>Library of Care — Kisumu</h3>
+                    <p>Curated collection of books on community health, mental wellness, African healing traditions, and social justice. Includes a quiet reading area.</p>
+                </div>
+
+                <div class="card room-card">
+                    <img src="https://images.unsplash.com/photo-1541336032412-2048a678540d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80" alt="Garden Room at Nakuru Museum of Care">
+                    <h3>Garden Room — Nakuru</h3>
+                    <p>Indoor-outdoor space connecting to our community garden. Used for horticultural therapy, meditation, and seasonal celebrations.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Assemblies Page (WordPress Task 1) -->
+        <section id="assemblies" class="page-content">
+            <div class="hero">
+                <h2>Visual Assemblies</h2>
+                <p>Collective mapping and discussion format where Kenyan communities visualize challenges and solutions through drawing and dialogue.</p>
+            </div>
+
+            <!-- Search and Filter Section -->
+            <div class="assembly-search">
+                <form class="search-form" id="assembly-search-form">
+                    <input type="text" id="search-input" placeholder="Search assemblies...">
+                    <select id="category-filter">
+                        <option value="">All Categories</option>
+                        <option value="climate">Climate & Environment</option>
+                        <option value="housing">Housing & Commons</option>
+                        <option value="education">Education</option>
+                        <option value="health">Health & Wellness</option>
+                    </select>
+                    <button type="submit">Search</button>
+                </form>
+            </div>
+
+            <!-- Assemblies Grid -->
+            <div class="visual-assemblies-grid" id="assemblies-grid">
+                <!-- Assemblies will be loaded here by JavaScript -->
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <!-- Pagination will be loaded here by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Single Assembly View (Hidden by default) -->
+        <section id="single-assembly" class="page-content">
+            <div class="assembly-single" id="single-assembly-content">
+                <!-- Single assembly content will be loaded here by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Events Page (WordPress Task 2) -->
+        <section id="events" class="page-content">
+            <div class="hero">
+                <h2>Upcoming Events</h2>
+                <p>Visual Assembly events from around the world. Data loaded from JSON feed.</p>
+            </div>
+
+            <div class="events-list" id="events-list">
+                <!-- Events will be loaded here by JavaScript -->
+            </div>
+        </section>
+
+        <!-- About Page -->
+        <section id="about" class="page-content">
+            <div class="about-content">
+                <div class="hero">
+                    <h2>About Museum of Care — Kenya</h2>
+                    <p>Building communities of care through dialogue, creativity, and collective action.</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Our Mission</h2>
+                    <p>The Museum of Care Kenya is a network of community spaces dedicated to reimagining and practicing care as a collective responsibility. We believe that by creating spaces for dialogue, creativity, and mutual support, we can build more resilient and compassionate communities across Kenya.</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Our Story</h2>
+                    <p>Founded in 2020 during the COVID-19 pandemic, the Museum of Care began as a response to the growing need for community support systems in Nairobi's urban settlements. What started as a single room for mutual aid distribution has grown into a network of four community spaces across Kenya, each adapted to local needs and contexts.</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Our Approach</h2>
+                    <p>We work through three interconnected approaches:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Spaces of Care:</strong> Physical rooms designed for specific care practices</li>
+                        <li><strong>Visual Assemblies:</strong> Community mapping and dialogue processes</li>
+                        <li><strong>Cultural Programming:</strong> Events that celebrate and strengthen community bonds</li>
+                    </ul>
+                </div>
+
+                <div class="about-section">
+                    <h2>Our Team</h2>
+                    <p>Our team consists of community organizers, artists, mental health practitioners, and local elders who bring diverse perspectives to our work. We are governed by a community council with representatives from each of our locations.</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Visit Us</h2>
+                    <p>Our spaces are open to all. Find us at:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Nairobi:</strong> Dialogue Room, Kibera</li>
+                        <li><strong>Mombasa:</strong> Creative Studio, Old Town</li>
+                        <li><strong>Kisumu:</strong> Library of Care, Nyalenda</li>
+                        <li><strong>Nakuru:</strong> Garden Room, Kwa Rhoda</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <small>&copy; 2024 Museum of Care — Kenya. All rights reserved.</small>
+            <div class="developer-info">
+                <p>Developed by <a href="https://buildyourname.africa" target="_blank">buildyourname.africa</a></p>
+                <p>Email: admin@buildyourname.africa | Mobile: 0725242203</p>
+                <p>Location: 10, Nanyuki Rd. Industrial Area, Nairobi</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Sample data for Visual Assemblies (WordPress Task 1)
+        const assembliesData = [
+            {
+                id: 1,
+                title: "Climate & Care — Nairobi 2023",
+                excerpt: "Exploring climate justice through mutual aid practices and local infrastructures in Kenyan urban settlements.",
+                content: "<p>This visual assembly brought together community members from Nairobi's informal settlements to map climate challenges and co-create solutions. Participants used large sheets of paper to visualize flooding patterns, green spaces, and community resources.</p><p>The assembly highlighted the connection between climate justice and community care, with a focus on mutual aid networks that support vulnerable community members during extreme weather events.</p>",
+                image: "https://images.unsplash.com/photo-1571624436279-b272aff752b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+                categories: ["climate"],
+                date: "2023-05-15"
+            },
+            {
+                id: 2,
+                title: "Housing & Commons — Kibera 2022",
+                excerpt: "Community visions for improved shared spaces and public resources in Nairobi's informal settlements.",
+                content: "<p>Residents of Kibera gathered to visualize their ideal shared spaces and community resources. Using drawing and mapping techniques, participants created collective visions for improved housing, sanitation facilities, and public gathering areas.</p><p>The assembly emphasized the importance of community ownership and management of shared resources, challenging top-down development approaches.</p>",
+                image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+                categories: ["housing"],
+                date: "2022-08-22"
+            },
+            {
+                id: 3,
+                title: "Youth & Mental Health — Mombasa 2024",
+                excerpt: "Young Kenyans mapping mental health challenges and community-based support systems.",
+                content: "<p>This assembly focused on mental health challenges facing young people in Mombasa. Participants used visual methods to express their experiences with stress, anxiety, and depression, while also mapping existing and potential community support systems.</p><p>The assembly highlighted the importance of peer support, traditional healing practices, and accessible mental health services for youth.</p>",
+                image: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+                categories: ["health"],
+                date: "2024-01-10"
+            },
+            {
+                id: 4,
+                title: "Education as Commons — Kisumu 2024",
+                excerpt: "Designing community-run study spaces and culturally relevant curricula for Western Kenya.",
+                content: "<p>Community members, teachers, and students gathered in Kisumu to reimagine education as a shared community resource. Participants visualized ideal learning environments and co-designed curricula that incorporate local knowledge and cultural practices.</p><p>The assembly emphasized education as a collective responsibility rather than a service provided by institutions alone.</p>",
+                image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+                categories: ["education"],
+                date: "2024-03-05"
+            },
+            {
+                id: 5,
+                title: "Water & Community — Nakuru 2023",
+                excerpt: "Mapping water access challenges and community-led solutions in the Nakuru region.",
+                content: "<p>This assembly brought together residents from Nakuru and surrounding areas to address water scarcity and access issues. Participants visualized water sources, distribution systems, and community-led solutions for sustainable water management.</p><p>The assembly highlighted the role of women in water management and the importance of traditional knowledge in addressing contemporary water challenges.</p>",
+                image: "https://images.unsplash.com/photo-1541336032412-2048a678540d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+                categories: ["climate"],
+                date: "2023-11-12"
+            },
+            {
+                id: 6,
+                title: "Food Sovereignty — Eldoret 2023",
+                excerpt: "Community mapping of local food systems and strategies for food sovereignty.",
+                content: "<p>Farmers, consumers, and food activists gathered in Eldoret to visualize the local food system and identify opportunities for greater food sovereignty. Participants mapped food production, distribution, and consumption patterns, highlighting both challenges and community-led solutions.</p><p>The assembly emphasized the importance of preserving indigenous seeds, supporting small-scale farmers, and creating local food networks.</p>",
+                image: "https://images.unsplash.com/photo-1542838132-92c53300491e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=400&q=80",
+                categories: ["climate"],
+                date: "2023-09-18"
+            }
+        ];
+
+        // Sample events data (WordPress Task 2)
+        const eventsData = [
+            {"title": "Visual Assembly — Climate & Care (Bern)", "date": "2025-11-05", "location": "Bern, Switzerland"},
+            {"title": "Visual Assembly — Education as Commons", "date": "2025-12-12", "location": "Nairobi, Kenya"},
+            {"title": "Visual Assembly — Housing & Commons", "date": "2024-10-10", "location": "London, UK"},
+            {"title": "Visual Assembly — Debt & Solidarity", "date": "2023-05-20", "location": "New York, USA"},
+            {"title": "Visual Assembly — Community Health (Kisumu)", "date": "2024-09-15", "location": "Kisumu, Kenya"},
+            {"title": "Visual Assembly — Youth Empowerment", "date": "2024-11-20", "location": "Mombasa, Kenya"}
+        ];
+
+        // Global variables
+        let currentPage = 1;
+        const itemsPerPage = 4;
+        let filteredAssemblies = [...assembliesData];
+
+        // DOM Content Loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeNavigation();
+            initializeAssembliesPage();
+            initializeEventsPage();
+        });
+
+        // Initialize page navigation
+        function initializeNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pageContents = document.querySelectorAll('.page-content');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links and pages
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    pageContents.forEach(page => page.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Show corresponding page
+                    const pageId = this.getAttribute('data-page');
+                    document.getElementById(pageId).classList.add('active');
+                });
+            });
+        }
+
+        // Initialize Assemblies page (WordPress Task 1)
+        function initializeAssembliesPage() {
+            // Render initial assemblies
+            renderAssemblies();
+            
+            // Set up search and filter
+            const searchForm = document.getElementById('assembly-search-form');
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                filterAssemblies();
+            });
+            
+            const searchInput = document.getElementById('search-input');
+            const categoryFilter = document.getElementById('category-filter');
+            
+            searchInput.addEventListener('input', filterAssemblies);
+            categoryFilter.addEventListener('change', filterAssemblies);
+        }
+
+        // Filter assemblies based on search and category
+        function filterAssemblies() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const category = document.getElementById('category-filter').value;
+            
+            filteredAssemblies = assembliesData.filter(assembly => {
+                const matchesSearch = assembly.title.toLowerCase().includes(searchTerm) || 
+                                     assembly.excerpt.toLowerCase().includes(searchTerm);
+                const matchesCategory = !category || assembly.categories.includes(category);
+                
+                return matchesSearch && matchesCategory;
+            });
+            
+            currentPage = 1;
+            renderAssemblies();
+        }
+
+        // Render assemblies with pagination
+        function renderAssemblies() {
+            const grid = document.getElementById('assemblies-grid');
+            const pagination = document.getElementById('pagination');
+            
+            // Calculate pagination
+            const totalPages = Math.ceil(filteredAssemblies.length / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const currentAssemblies = filteredAssemblies.slice(startIndex, endIndex);
+            
+            // Clear grid
+            grid.innerHTML = '';
+            
+            // Render assemblies
+            currentAssemblies.forEach(assembly => {
+                const card = document.createElement('div');
+                card.className = 'assembly-card';
+                card.innerHTML = `
+                    <img src="${assembly.image}" alt="${assembly.title}">
+                    <h3>${assembly.title}</h3>
+                    <p>${assembly.excerpt}</p>
+                    <a href="#" class="btn view-assembly" data-id="${assembly.id}">View Assembly</a>
+                `;
+                grid.appendChild(card);
+            });
+            
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-assembly').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const assemblyId = parseInt(this.getAttribute('data-id'));
+                    showSingleAssembly(assemblyId);
+                });
+            });
+            
+            // Render pagination
+            renderPagination(totalPages, pagination);
+        }
+
+        // Render pagination controls
+        function renderPagination(totalPages, container) {
+            container.innerHTML = '';
+            
+            if (totalPages <= 1) return;
+            
+            // Previous button
+            if (currentPage > 1) {
+                const prevLink = document.createElement('a');
+                prevLink.href = '#';
+                prevLink.className = 'page-numbers';
+                prevLink.textContent = 'Previous';
+                prevLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentPage--;
+                    renderAssemblies();
+                });
+                container.appendChild(prevLink);
+            }
+            
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                const pageLink = document.createElement('a');
+                pageLink.href = '#';
+                pageLink.className = 'page-numbers' + (i === currentPage ? ' current' : '');
+                pageLink.textContent = i;
+                pageLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentPage = i;
+                    renderAssemblies();
+                });
+                container.appendChild(pageLink);
+            }
+            
+            // Next button
+            if (currentPage < totalPages) {
+                const nextLink = document.createElement('a');
+                nextLink.href = '#';
+                nextLink.className = 'page-numbers';
+                nextLink.textContent = 'Next';
+                nextLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    currentPage++;
+                    renderAssemblies();
+                });
+                container.appendChild(nextLink);
+            }
+        }
+
+        // Show single assembly view
+        function showSingleAssembly(assemblyId) {
+            const assembly = assembliesData.find(a => a.id === assemblyId);
+            if (!assembly) return;
+            
+            const singleContent = document.getElementById('single-assembly-content');
+            singleContent.innerHTML = `
+                <header>
+                    <h1>${assembly.title}</h1>
+                    <div class="featured-image">
+                        <img src="${assembly.image}" alt="${assembly.title}">
+                    </div>
+                </header>
+                <div class="assembly-content">
+                    ${assembly.content}
+                </div>
+                <footer class="assembly-meta">
+                    <div class="assembly-categories">
+                        <strong>Categories:</strong>
+                        ${assembly.categories.map(cat => `<span class="category-tag">${cat}</span>`).join('')}
+                    </div>
+                </footer>
+                <nav class="post-navigation">
+                    <div class="nav-previous"><a href="#" id="back-to-assemblies">← Back to Assemblies</a></div>
+                </nav>
+            `;
+            
+            // Hide assemblies page and show single view
+            document.getElementById('assemblies').classList.remove('active');
+            document.getElementById('single-assembly').classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            // Add event listener for back button
+            document.getElementById('back-to-assemblies').addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('single-assembly').classList.remove('active');
+                document.getElementById('assemblies').classList.add('active');
+                document.querySelector('.nav-link[data-page="assemblies"]').classList.add('active');
+            });
+        }
+
+        // Initialize Events page (WordPress Task 2)
+        function initializeEventsPage() {
+            renderEvents();
+        }
+
+        // Render events from JSON data
+        function renderEvents() {
+            const eventsList = document.getElementById('events-list');
+            
+            // Filter and sort events by date
+            const upcomingEvents = eventsData.filter(event => {
+                return new Date(event.date) >= new Date().setHours(0,0,0,0);
+            });
+            
+            upcomingEvents.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            // Clear events list
+            eventsList.innerHTML = '';
+            
+            // Display events
+            if (upcomingEvents.length === 0) {
+                eventsList.innerHTML = '<p>No upcoming events found.</p>';
+                return;
+            }
+            
+            upcomingEvents.forEach(event => {
+                const formattedDate = new Date(event.date).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                const eventItem = document.createElement('div');
+                eventItem.className = 'event-item';
+                eventItem.innerHTML = `
+                    <h3>${event.title}</h3>
+                    <p class="event-date">Date: ${formattedDate}</p>
+                    <p class="event-location">Location: ${event.location}</p>
+                `;
+                eventsList.appendChild(eventItem);
+            });
+        }
+    </script>
+</body>
+</html>
